@@ -1,0 +1,101 @@
+# Tier 2 — Full control
+
+Replaces the BLE module with an ESP32. Commands go out on the Tuya bus; state
+comes back on both buses.
+
+**Hardware:** ESP32 (two hardware UARTs).
+**Wires:** 4 — see [Wiring](Wiring#tier-2--full-control-esp32).
+
+---
+
+## 1. Remove the BT3L
+
+The module's pin 16 drives the MCU's RX line, so it has to go before the ESP can
+transmit.
+
+Easiest method: **hot air**, ~330 °C, low flow, plenty of flux. That exposes all
+four pads (VDD, GND, 15, 16) for soldering.
+
+Lifting pin 16 alone also works, but you still solder to that pad — fiddly and
+easy to damage neighbouring pins.
+
+Cutting a trace is **not** recommended: you still solder to the MCU side of the
+cut, and leave an unexplained cut on the board.
+
+Full notes: [hardware.md](https://github.com/flip555/mxr-parking-heater/blob/main/docs/hardware.md#removing-the-bt3l-tier-2-only).
+
+> Work with the heater unpowered and the burner unplugged. Note the module
+> orientation before removal — VDD and GND are adjacent (pins 8/9).
+
+---
+
+## 2. Wire
+
+See [Wiring](Wiring#tier-2--full-control-esp32). Power the ESP separately and
+share only ground.
+
+---
+
+## 3. Flash
+
+`esphome/mxr-esp32-control.yaml` from the repo, with your own `secrets.yaml`.
+
+---
+
+## 4. Behaviour
+
+There is **no calibration step**. The controller mirrors its state onto the
+Modbus bus, so the ESP learns where the heater actually is rather than imposing a
+baseline.
+
+- Panel change → Tuya DP report + Modbus mirror → ESP updates
+- HA change → Tuya DP write → controller applies → Modbus mirror confirms
+- Reboot → last state restored from flash, nothing transmitted until boot
+  completes, then corrected by the next frame
+
+### Mode names
+
+| UI | Behaviour | Wire value |
+|---|---|---|
+| **Manual** | gear-based, you pick P1–P5 | mode 2 |
+| **Auto** | thermostat, you pick a temperature | mode 0 |
+| **Oil prime** | momentary fuel prime | mode 1 |
+
+The app calls these "gear" and "AC"; the protocol docs use the wire names.
+
+---
+
+## 5. Entities
+
+| Entity | Type | Notes |
+|---|---|---|
+| Heater Power | switch | DP1 |
+| Setpoint | number | DP2, °C |
+| Mode | select | Manual / Auto / Oil prime |
+| Gear | select | P1–P5 |
+| Prime Duration | number | seconds, backstop only |
+| Prime Start / Prime Stop | buttons | prime is self-terminating |
+| Current Temperature | sensor | DP3, may stay empty until a burner runs |
+| Work State | text sensor | DP6, values unknown |
+
+---
+
+## Prime
+
+Prime is a **function with its own timeout**, not a mode. The controller ends it
+after roughly one to four seconds on its own.
+
+`Prime Duration` therefore only exists as a backstop. Both the timer and
+`Prime Stop` are guarded: if the heater has already left prime, or you changed
+mode during the wait, the restore is skipped so a stale timer cannot override
+your choice.
+
+---
+
+## It's working — what now?
+
+- Add the entities to a dashboard, grouped however you like
+- Watch for `Current Temperature` and `Work State` filling in once a burner is
+  attached
+- Report your burner's `0x4000` capture so the telemetry block can be mapped —
+  see [Protocol-Modbus](Protocol-Modbus#the-open-item)
