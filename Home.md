@@ -1,14 +1,14 @@
 # MXR Parking Heater — ESPHome bridge
 
-Local control and monitoring for a **MaXpeedingRods (MXR) Tuya parking heater**,
-without the phone app, the cloud, or the original BLE module.
+Local control and monitoring for a **MaXpeedingRods (MXR) Tuya parking heater** —
+no phone app, no cloud, no vendor account.
 
-The heater controller is a Tuya MCU device. Its BT3L module is only a BLE-to-UART
-bridge, so an ESP can take its place. A second bus — Modbus RTU to the burner —
-exposes live state.
+The controller is a Tuya MCU device. Its BT3L module is only a BLE-to-UART bridge,
+so an ESP can take its place. A second bus — Modbus RTU to the burner — carries the
+controller's own state and (once a burner is fitted) its telemetry.
 
-> **Scope:** written for the MXR / MaXpeedingRods heater with product key
-> `vmdizama`. Other Tuya heaters may share the protocol but not the datapoint map.
+> **Scope:** MXR / MaXpeedingRods with product key `vmdizama`. Other Tuya heaters
+> may share the protocol but not the datapoint map.
 
 ---
 
@@ -21,13 +21,12 @@ exposes live state.
 | Control from HA | no | yes |
 | State + telemetry | yes | yes |
 | Hardware | D1 mini is enough | ESP32 recommended |
-| Start here if | you just want data | you want to replace the app |
 
-Start with Tier 1. It proves your wiring before you commit to removing anything.
+Start with Tier 1. It proves the wiring before you remove anything.
 
 ---
 
-## How it fits together
+## How it works
 
 ```
 phone app ──► BT3L (BLE) ──┐            ← removed in Tier 2
@@ -43,24 +42,22 @@ ESP32 ─────────────────────┤
                     └─────────────┘
 ```
 
-Two independent paths to the same state:
+- **Tuya MCU** — how you change settings (datapoint writes)
+- **Modbus** — how you read state; the controller mirrors every change
 
-- **Tuya MCU** — how you *change* settings (datapoint writes)
-- **Modbus** — how you *read* state (the controller mirrors every change)
-
-Neither can dump the full state on demand: the Tuya read-all reply on this
-firmware is malformed, and the Modbus poll is only answered by a connected
-burner. So the ESP keeps its own copy and treats both buses as corrections.
+There is no working "read everything" command on this firmware, so the ESP keeps
+its own copy and treats both buses as corrections.
 
 ---
 
 ## Pages
 
-- **[Wiring](Wiring)** — both tiers, pin by pin
+- **[Wiring](Wiring)** — pinout photo, both tiers, BT3L footprint
 - **[Tier 1 — Monitor](Tier-1-Monitor)** — three wires, no soldering
 - **[Tier 2 — Control](Tier-2-Control)** — module removal and full control
-- **[Tuya protocol](Protocol-Tuya)** — frames, commands, datapoints
+- **[Tuya protocol](Protocol-Tuya)** — frames, datapoints, fault codes
 - **[Modbus protocol](Protocol-Modbus)** — poll, state word, registers
+- **[Firmware](Firmware)** — what the controller image actually does
 - **[Troubleshooting](Troubleshooting)** — silent bus, wrong baud, odd behaviour
 - **[FAQ](FAQ)** — why it works this way
 
@@ -68,17 +65,13 @@ burner. So the ESP keeps its own copy and treats both buses as corrections.
 
 ## Status
 
-Working on hardware: power, mode, gear, setpoint, state persistence, state
-correction from both the panel and the app.
+**Working:** power, mode (Manual / Auto), gear P1–P5, setpoint, state persistence,
+state correction from both the panel and the app, oil prime, fault decoding.
 
-**Open item:** the burner telemetry block (`0x4000`, 14 registers) is polled but
-not yet mapped — that needs a burner attached. See
-[Protocol-Modbus](Protocol-Modbus#the-open-item).
+**Verified from firmware:** framing, datapoint table, report builders, Modbus state
+packing, persisted settings, fault-code mapping.
 
----
+**Open:** the 14 registers at `0x4000` (burner telemetry) are polled but not mapped —
+that needs a burner attached. DP3 (current temperature) has never been observed.
 
-## Repository
-
-Code and reference docs: <https://github.com/flip555/mxr-parking-heater>
-
-Licence: MIT.
+Repository: <https://github.com/flip555/mxr-parking-heater> · MIT.

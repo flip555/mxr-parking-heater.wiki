@@ -14,7 +14,7 @@ bus, and the burner answers with telemetry.
 
 ## State write
 
-Sent whenever power, mode, gear or setpoint changes, from the panel or from a
+Sent whenever power, mode, gear or setpoint changes — from the panel or from a
 Tuya datapoint write.
 
 ```
@@ -31,8 +31,10 @@ Tuya datapoint write.
 
 ```
 byte 0:  gear << 4 | (mode << 1) | power
-byte 1:  setpoint + 16
+byte 1:  flag << 5 | (setpoint + 16)
 ```
+
+Straight out of the firmware (`FUN_000031f8`), which builds these very bytes.
 
 `mode` is two bits:
 
@@ -42,7 +44,7 @@ byte 1:  setpoint + 16
 | 1 | oil prime | Oil prime |
 | 2 | gear | **Manual** |
 
-So the low nibble is:
+Low nibble:
 
 | Nibble | Mode | Power |
 |---|---|---|
@@ -53,7 +55,14 @@ So the low nibble is:
 | `0x4` | Manual | off |
 | `0x5` | Manual | on |
 
-Examples from a real capture:
+**Bit 5 of the setpoint byte is a separate flag.** It is zero in every capture so
+far, so `setpoint = byte − 16` works today — but mask it rather than trusting
+plain subtraction.
+
+Registers `0x3001`–`0x3003` observed as `0x0101 0x0000 0x0000`; `0x3001` holds the
+settings flags `b6` and `b8` from the firmware.
+
+Examples:
 
 | Bytes | Gear | Mode | Power | Setpoint |
 |---|---|---|---|---|
@@ -63,8 +72,6 @@ Examples from a real capture:
 | `23 2C` | P2 | Oil prime | on | 28 °C |
 | `12 29` | P1 | Oil prime | off | 25 °C |
 | `20 29` | P2 | Auto | off | 25 °C |
-
-Registers `0x3001`–`0x3003` observed as `0x0101 0x0000 0x0000`, not decoded.
 
 ---
 
@@ -81,6 +88,9 @@ Once per second, unanswered without a burner:
 └─────────────────── slave 1
 ```
 
+The firmware schedules this every tenth tick (`FUN_000032ec`), alternating with
+the write when state has changed.
+
 ## Reply from the burner
 
 Expected shape:
@@ -89,17 +99,20 @@ Expected shape:
 01 03 1C <28 bytes> <CRC>
 ```
 
+The controller parses it in an interrupt handler (`0x3bc1` → `0x3360`), which
+validates the function code — 3, 6 and 0x10 all accepted.
+
 ### The open item
 
-**The 14 registers at `0x4000` are not mapped.** They exist, the controller polls
-them every second, but nothing answers until a burner is attached.
+**The 14 registers at `0x4000` are not mapped.** The poll and the parser are
+confirmed from firmware, but the register meanings are not recoverable statically.
 
 If you capture one, please open an issue with the hex and what the panel was
-displaying at the time — that is the last unknown in the project.
+showing — that is the last unknown in the project.
 
 ---
 
-## Telling the frames apart
+## Telling frames apart
 
 Both start `01 03`. Look at what follows:
 
@@ -110,8 +123,6 @@ Both start `01 03`. Look at what follows:
 
 - Validate the CRC first. On a software UART this makes occasional corruption
   harmless — the next poll arrives in a second.
-- Frames arrive in bursts; split on a ~20 ms gap.
+- Split bursts on a ~20 ms gap.
 - **Never transmit.** Modbus RTU has no collision handling on a shared pair; a
   second talker destroys both the poll and the reply.
-
-Full reference: [protocol-modbus.md](https://github.com/flip555/mxr-parking-heater/blob/main/docs/protocol-modbus.md).

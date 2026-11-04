@@ -96,10 +96,13 @@ hardware UARTs, no software serial, no timing compromises.
 
 ## What's still unknown?
 
-- The 14 registers at `0x4000` — burner telemetry. Polled, never answered without
-  a burner attached.
-- DP6 (work state) values, and DP3 (current temperature) — known from a
-  third-party mapping, not yet observed on hardware here.
+- The 14 registers at `0x4000` — burner telemetry. The poll and the parser are
+  confirmed in firmware, but the register meanings need a burner attached to
+  correlate against the panel.
+- DP3 (current temperature) — never observed. It exists in the firmware's table,
+  but its backing variable is ambiguous in the decompilation.
+- DP11 — confirmed as work state, but the numbered values are not yet decoded.
+- DP6 and DP7, from third-party mappings, **do not exist** on this controller.
 
 If you capture either, an issue with the hex is very welcome.
 

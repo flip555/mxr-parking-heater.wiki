@@ -76,7 +76,12 @@ The app calls these "gear" and "AC"; the protocol docs use the wire names.
 | Prime Duration | number | seconds, backstop only |
 | Prime Start / Prime Stop | buttons | prime is self-terminating |
 | Current Temperature | sensor | DP3, may stay empty until a burner runs |
-| Work State | text sensor | DP6, values unknown |
+| Work State | text sensor | DP11 — DP6 does not exist on this controller |
+| Fault Code | sensor | 0 = clear, 1–11 decoded from the DP21 bitmap |
+| Fault Active | binary sensor | `problem` class, true when any fault bit is set |
+
+Setpoint is limited to **30 °C** in the firmware, so the ESPHome number matches
+that rather than the 36 the app appears to offer.
 
 ---
 

@@ -1,6 +1,25 @@
 # Wiring
 
-Two separate buses. Do not mix them up.
+![MXR controller board with marked signals](images/mxr-pinout.png)
+
+Signals marked on the board, in the colours used above:
+
+| Colour | Signal | Where |
+|---|---|---|
+| Magenta | **TX** | BT3L far-left pad, plus the TP by `TP5` |
+| Yellow | **RX** | BT3L second pad, plus the TP by `R22` |
+| Blue | **GND** | BT3L top-right pad, `TP8` stack, `TP12` |
+| Red | **VCC** (3.3 V) | BT3L bottom pad, `TP8` stack square, `TP7` |
+| Cyan | **MODBUS** | `TP10` and the `J2` connector |
+| Orange | **PA13** (SWDIO) | second circle in the `TP8` stack |
+| Teal | **PA14** (SWCLK) | top circle in the `TP8` stack |
+
+> Always meter a pad before connecting it. VCC and GND are diagonally adjacent at
+> the right-hand end of the module footprint.
+
+---
+
+## Two buses, do not mix them
 
 | Bus | Speed | Wires | Who talks |
 |---|---|---|---|
@@ -11,30 +30,35 @@ Two separate buses. Do not mix them up.
 
 ## Tier 1 — monitor only
 
-Three wires to the 3-pin connector between controller and burner.
+Three wires. Prefer the factory connector if it is present on your revision.
 
 | ESP | Heater | Notes |
 |---|---|---|
 | GND | GND | connect first |
-| RX | data | D1 mini: the pin labelled `RX` (GPIO3) |
+| RX | Modbus data | D1 mini: the pin labelled `RX` (GPIO3) |
 | — | VCC | not needed if the ESP has its own supply |
 
-**Never connect TX.** The controller owns the Modbus timing; a second talker
-corrupts both the poll and the burner's reply.
+**Never connect TX.** The controller owns the Modbus timing.
 
 ### Check before powering
 
-With the heater on and nothing connected, meter the data pin against GND:
+Meter the data pin against GND, heater on, nothing connected:
 
 - **~3.3 V** → safe to connect directly
 - **0 V** → wrong pin, or held low
-- **5 V or 12 V** → needs a level shifter; do not connect
+- **5 V / 12 V** → needs a level shifter
+
+### The factory connector
+
+On the board photographed above, `J2` is silkscreened **`R/T G`** and carries the
+Modbus pair plus power. If your revision has it, Tier 1 becomes a plug-in rather
+than a solder job — no pads to find.
 
 ---
 
 ## Tier 2 — full control (ESP32)
 
-Four wires. Requires the BT3L module to be removed first.
+Four wires. Requires the BT3L module removed.
 
 | ESP32 | Heater | Purpose |
 |---|---|---|
@@ -43,33 +67,46 @@ Four wires. Requires the BT3L module to be removed first.
 | GPIO17 (TX) | BT3L pad 16 | Tuya transmit (MCU RX) |
 | GPIO25 (RX) | Modbus data | state + telemetry |
 
-GPIO16/17 are UART2's defaults on an ESP32, so nothing extra to configure.
+GPIO16/17 are UART2's defaults on an ESP32 — nothing extra to configure.
 
 ### Why the module must go
 
-BT3L pin 16 drives the MCU's RX line. If the module stays fitted, two
-transmitters share that net and the controller sees garbage. Remove the module
-(or lift that one pin) — see [Tier 2 — Control](Tier-2-Control#1-remove-the-bt3l).
+BT3L pin 16 drives the MCU's RX line. Leave it fitted and two transmitters fight
+over that net; the controller sees garbage.
 
 ### Power
 
-The 3.3 V rail was sized for a BT3L (~25 mA peak). An ESP32 peaks far higher.
-
-**Power the ESP from its own supply and share only ground.** If you must run it
-from the heater's rail, measure the rail under load first.
+The 3.3 V rail was sized for a BT3L (~25 mA). An ESP32 peaks far higher. **Power
+the ESP separately and share only ground**, or measure the rail under load first.
 
 ---
 
-## Pin reference — BT3L module
+## BT3L footprint
 
-| Pin | Symbol | Function |
-|---|---|---|
-| 8 | VDD_BAT | 3.3 V |
-| 9 | GND | ground |
-| 15 | TL_B7 | UART RX — **MCU transmit** |
-| 16 | TL_B1 | UART TX — **MCU receive** |
+Numbering runs **counter-clockwise**, which is the opposite of how it first looks:
 
-VDD and GND are adjacent, which is how you orient the module. Count from that
-pair to 15/16.
+```
+top row    16  15  14  13  12  11  10   9     9  = GND
+            .   .   .   .   .   .   .   .
+           +----+----+----+----+----+----+----+
+           |    B T 3 L   m o d u l e        |
+           +----+----+----+----+----+----+----+
+            .   .   .   .   .   .   .   .
+bottom row  1   2   3   4   5   6   7   8     8  = VDD (3.3 V, measured)
+```
 
-Full 16-pin table: [hardware.md](https://github.com/flip555/mxr-parking-heater/blob/main/docs/hardware.md).
+- **8** VDD — bottom-right, 3.3 V confirmed with a meter
+- **9** GND — top-right
+- **15** RX — from the MCU
+- **16** TX — to the MCU
+
+VDD and GND are diagonally adjacent at the right end: that pair is your orientation
+anchor.
+
+---
+
+## SWD
+
+**PA13 = SWDIO**, **PA14 = SWCLK**, both on test points in the `TP8` stack next to
+VCC and GND. That corner gives you rails and debug in one place — useful for
+re-dumping the firmware or recovering a bad flash.

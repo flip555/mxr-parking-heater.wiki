@@ -91,6 +91,14 @@ for logging.
 
 ---
 
+## Fault Code shows a number
+
+That is the DP21 bitmap decoded with the firmware's own priority order: 1–11.
+`0` means clear. The mapping is on [Protocol-Tuya](Protocol-Tuya#dp21-fault-codes);
+the human-readable names are not documented yet.
+
+---
+
 ## Values look wrong / stale
 
 Three sources must agree:

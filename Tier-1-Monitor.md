@@ -11,7 +11,9 @@ Controls nothing. No soldering, no module removal.
 ## Steps
 
 1. **Power the heater** and confirm the data pin idles at ~3.3 V.
-2. **Wire** GND and RX. Nothing else.
+2. **Wire** GND and RX. Nothing else. If your revision has the `J2` connector
+   (silkscreened `R/T G`), use it — that makes this a plug-in rather than a
+   solder job. The pinout photo is on [Wiring](Wiring).
 3. **Flash** `esphome/d1mini-modbus-monitor.yaml` from the repo, with your own
    `secrets.yaml`.
 4. **Open the log.**
