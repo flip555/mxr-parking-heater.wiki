@@ -3,8 +3,9 @@
 Reads the heater's state and, once a burner is attached, its telemetry.
 Controls nothing. No soldering, no module removal.
 
-**Hardware:** any ESP8266 (D1 mini) or ESP32.
+**Hardware:** any ESP32 (an ESP8266 works if you disable serial logging).
 **Wires:** 3 — see [Wiring](Wiring#tier-1--monitor-only).
+**Config:** [`esphome/tier1-monitor.yaml`](https://github.com/flip555/mxr-parking-heater/blob/main/esphome/tier1-monitor.yaml)
 
 ---
 

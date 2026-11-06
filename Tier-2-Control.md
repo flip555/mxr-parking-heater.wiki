@@ -5,6 +5,7 @@ comes back on both buses.
 
 **Hardware:** ESP32 (two hardware UARTs).
 **Wires:** 4 — see [Wiring](Wiring#tier-2--full-control-esp32).
+**Config:** [`esphome/tier2-control.yaml`](https://github.com/flip555/mxr-parking-heater/blob/main/esphome/tier2-control.yaml)
 
 ---
 
