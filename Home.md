@@ -57,6 +57,7 @@ its own copy and treats both buses as corrections.
 ## Pages
 
 - **[Tier 0 — RF control](Tier-0-RF)** — no soldering, keyfob ID, coarse control
+- **[Controller](Controller)** — keys, display icons, connectors and 3.3 V wiring
 - **[Wiring](Wiring)** — pinout photo, both tiers, BT3L footprint
 - **[Tier 1 — Monitor](Tier-1-Monitor)** — three wires, no soldering
 - **[Tier 2 — Control](Tier-2-Control)** — module removal and full control
