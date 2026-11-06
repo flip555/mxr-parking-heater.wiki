@@ -28,6 +28,22 @@ Signals marked on the board, in the colours used above:
 
 ---
 
+## Tier 0 — RF replay
+
+Three wires plus a 433 MHz module. No soldering to the controller at all.
+
+| ESP32 | Heater | Notes |
+|---|---|---|
+| GND | GND | common ground |
+| GPIO4 | FS1000A DATA | module VCC **3.3 V**, 17 cm antenna |
+| GPIO25 (RX) | Modbus data | state, listen only |
+
+The ESP transmits the remote's own frames; the controller answers on its own bus,
+so state still comes from Modbus. The controller must be paired to the ESP's
+keyfob ID (OC1) — see [Tier 0](Tier-0-RF#setting-the-keyfob-id).
+
+---
+
 ## Tier 1 — monitor only
 
 Three wires. Prefer the factory connector if it is present on your revision.
@@ -76,8 +92,30 @@ over that net; the controller sees garbage.
 
 ### Power
 
-The 3.3 V rail was sized for a BT3L (~25 mA). An ESP32 peaks far higher. **Power
-the ESP separately and share only ground**, or measure the rail under load first.
+In this build the ESP runs from the controller's 3.3 V rail and it holds up fine.
+The critical part is a **shared ground** — without it the UART looks dead in both
+directions. If you do see resets under Wi-Fi load, check the ground and the supply
+wire before blaming the rail.
+
+---
+
+## Tier 3 — DOUT injection
+
+Same frames as Tier 0, but sent as a wire into the receiver's output instead of
+transmitted. No RF module, no antenna, exact timing.
+
+| ESP32 | Controller | Notes |
+|---|---|---|
+| GND | GND | common ground |
+| GPIO4 | **CMT2220 DOUT** via **1 kΩ** | inject into the receiver output |
+| GPIO25 (RX) | Modbus data | state |
+
+**The 1 kΩ resistor is not optional.** DOUT is driven push-pull by the receiver;
+two outputs tied together will fight.
+
+Cleanest version: cut the trace between the receiver's DOUT and the MCU, then
+drive the MCU side directly. The physical fob then stops reaching the controller
+unless you also forward what the receiver hears.
 
 ---
 
