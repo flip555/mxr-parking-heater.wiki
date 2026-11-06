@@ -124,3 +124,21 @@ sized for it. Power the ESP separately and share only ground.
 Check `secrets.yaml` exists with all five keys: `wifi_ssid`, `wifi_password`,
 `ap_password`, `api_key`, `ota_password`. A missing secret fails at validation,
 not at runtime.
+
+---
+
+## Tuya commands are ignored (and `init_state 0`)
+
+`Initialization failed at init_state 0` means the Tuya component is waiting for a
+heartbeat (`0x00`) from the MCU. On its own it does **not** mean the UART is dead —
+check whether datapoint reports still arrive before chasing wiring.
+
+If reads work but writes do nothing, the MCU is usually **latched**:
+
+- it stops accepting commands after a flood of writes, a malformed frame, or a
+  config change mid-session
+- **power-cycle the heater controller** (not just the ESP) to clear it
+- an ESP reboot or OTA reflash does **not** reset the MCU
+
+Symptom pattern: `TX DP1 = 1` appears in the log, the panel does nothing, and the
+problem survives any number of reflashes until the controller is power-cycled.

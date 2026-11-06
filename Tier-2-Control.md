@@ -105,3 +105,32 @@ your choice.
   attached
 - Report your burner's `0x4000` capture so the telemetry block can be mapped —
   see [Protocol-Modbus](Protocol-Modbus#the-open-item)
+
+---
+
+## Pitfalls
+
+Three ESPHome behaviours that cost real debugging time on this project:
+
+**`return` in `on_value` does not skip the next action.** A bare lambda followed by
+`script.execute` always runs the script, even when the lambda returns early. Put the
+send inside an `if:` condition instead:
+
+```yaml
+on_value:
+  - if:
+      condition:
+        lambda: |-
+          if (x == id(g_setpoint)) return false;
+          id(g_setpoint) = x;
+          return true;
+      then:
+        - script.execute: ...
+```
+
+**Never `publish_state` from `on_boot` on an entity whose `on_value` transmits.**
+Publishing issues a command, so every reboot rewrites the controller's setpoint,
+mode and gear. Let the first DP report populate the entity instead.
+
+**Power-cycle the controller after Tuya config changes.** A reflash resets the ESP,
+not the MCU; a latched MCU ignores writes until it is restarted.
