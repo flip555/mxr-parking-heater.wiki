@@ -99,26 +99,6 @@ wire before blaming the rail.
 
 ---
 
-## Tier 3 — DOUT injection
-
-Same frames as Tier 0, but sent as a wire into the receiver's output instead of
-transmitted. No RF module, no antenna, exact timing.
-
-| ESP32 | Controller | Notes |
-|---|---|---|
-| GND | GND | common ground |
-| GPIO4 | **CMT2220 DOUT** via **1 kΩ** | inject into the receiver output |
-| GPIO25 (RX) | Modbus data | state |
-
-**The 1 kΩ resistor is not optional.** DOUT is driven push-pull by the receiver;
-two outputs tied together will fight.
-
-Cleanest version: cut the trace between the receiver's DOUT and the MCU, then
-drive the MCU side directly. The physical fob then stops reaching the controller
-unless you also forward what the receiver hears.
-
----
-
 ## BT3L footprint
 
 Numbering runs **counter-clockwise**, which is the opposite of how it first looks:
