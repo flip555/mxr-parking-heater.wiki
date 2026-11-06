@@ -14,13 +14,17 @@ controller's own state and (once a burner is fitted) its telemetry.
 
 ## Pick your tier
 
-| | **Tier 1 — Monitor** | **Tier 2 — Control** |
-|---|---|---|
-| Soldering | none | BT3L removed |
-| Wires | 3 | 4 |
-| Control from HA | no | yes |
-| State + telemetry | yes | yes |
-| Hardware | D1 mini is enough | ESP32 recommended |
+| | **Tier 0 — RF** | **Tier 1 — Monitor** | **Tier 2 — Control** | **Tier 3 — DOUT** |
+|---|---|---|---|---|
+| Soldering | none | none | BT3L removed | receiver pin |
+| Wires | 3 | 3 | 4 | 3 |
+| Control from HA | yes, coarse | no | yes, precise | yes, coarse |
+| Mode switching | no | no | yes | no |
+| State + telemetry | yes | yes | yes | yes |
+| Hardware | ESP32 + FS1000A | D1 mini is enough | ESP32 | ESP32 |
+
+Tier 0 is the no-soldering option: it replays the remote's own 433 MHz frames and
+reads state from the Modbus mirror. Tier 3 is the same protocol over a wire.
 
 Start with Tier 1. It proves the wiring before you remove anything.
 
@@ -52,9 +56,11 @@ its own copy and treats both buses as corrections.
 
 ## Pages
 
+- **[Tier 0 — RF control](Tier-0-RF)** — no soldering, keyfob ID, coarse control
 - **[Wiring](Wiring)** — pinout photo, both tiers, BT3L footprint
 - **[Tier 1 — Monitor](Tier-1-Monitor)** — three wires, no soldering
 - **[Tier 2 — Control](Tier-2-Control)** — module removal and full control
+- **[Tier 3 — DOUT injection](Tier-3-DOUT)** — the same frames down a wire
 - **[Tuya protocol](Protocol-Tuya)** — frames, datapoints, fault codes
 - **[Modbus protocol](Protocol-Modbus)** — poll, state word, registers
 - **[Firmware](Firmware)** — what the controller image actually does
