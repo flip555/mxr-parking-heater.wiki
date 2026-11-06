@@ -114,8 +114,11 @@ alarm working. Compare the `[modbus]` log line with the entity state.
 
 ## The ESP reboots when the heater starts
 
-Power. An ESP32 peaks far above the BT3L's ~25 mA, and the 3.3 V rail was not
-sized for it. Power the ESP separately and share only ground.
+Power. In this build the ESP and the RF module run from the controller's 3.3 V
+rail without issue, so a reboot usually means a wiring problem rather than an
+undersized rail — check for a shared ground, a loose 3.3 V connection, or a long
+thin supply wire. If it persists under Wi-Fi load, a separate supply with a
+common ground is the fallback.
 
 ---
 

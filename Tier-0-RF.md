@@ -12,11 +12,11 @@ No desoldering. The BT3L stays in place; the ESP replays the controller's own
 | ESP32 | Heater | Notes |
 |---|---|---|
 | GND | GND | |
-| GPIO4 | FS1000A DATA | module VCC 5 V, 17 cm antenna |
+| GPIO4 | FS1000A DATA | module VCC 3.3 V, 17 cm antenna |
 | GPIO25 RX | Modbus data | listen only |
 
-Power the ESP separately — the FS1000A draws ~20 mA on transmit, and the
-controller rail was sized for a BT3L.
+Both the ESP and the FS1000A run from the controller's 3.3 V rail in this build
+and it holds up fine. Keep the ground shared with the controller.
 
 ---
 

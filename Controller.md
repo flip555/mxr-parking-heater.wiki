@@ -59,7 +59,9 @@ The controller runs **3.3 V logic**, which is what makes both approaches work:
   433 MHz frames
 - **Tier 2** — the ESP replaces the BT3L module on the same 3.3 V UART
 
-Powering the ESP *from* the controller's 3.3 V rail works but leaves little
-headroom — the ESP32 can brown out during Wi-Fi transmission. Prefer a separate
-supply with a common ground; a missing common ground is what makes the UART look
-dead in both directions.
+In this build the **ESP and the 433 MHz module both run from the controller's
+3.3 V rail**, and it has been reliable — no separate supply is needed.
+
+What does matter is a **common ground**. The one real failure was powering the
+ESP from USB while its ground was not tied to the controller: the UART then looks
+dead in both directions, even though the ESP itself is perfectly healthy.

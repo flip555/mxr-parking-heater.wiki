@@ -32,8 +32,8 @@ Full notes: [hardware.md](https://github.com/flip555/mxr-parking-heater/blob/mai
 
 ## 2. Wire
 
-See [Wiring](Wiring#tier-2--full-control-esp32). Power the ESP separately and
-share only ground.
+See [Wiring](Wiring#tier-2--full-control-esp32). Power comes from the
+controller's 3.3 V rail; keep the ground shared.
 
 ---
 
